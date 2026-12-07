@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goal Tracker</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f4ef;--card:#fff;--tx:#1d1d1b;--mut:#6b6a66;--ac:#e8590c;--ok:#2f9e44;--warn:#fff3e0;--warnb:#f08c00;--bd:#e4e1d8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#232321;--tx:#f1efe8;--mut:#a3a199;--ac:#ff8a3d;--ok:#51cf66;--warn:#3a2c12;--warnb:#f59f00;--bd:#37352f}}
+:root[data-theme="dark"]{--bg:#171716;--card:#232321;--tx:#f1efe8;--mut:#a3a199;--ac:#ff8a3d;--ok:#51cf66;--warn:#3a2c12;--warnb:#f59f00;--bd:#37352f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.add{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:16px}
+.add input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;min-width:0}
+#gname{flex:1 1 180px}#gdays{width:84px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--ac);color:#fff;font-weight:600}
+button.ghost{background:transparent;color:var(--mut);padding:6px 8px;font-weight:500}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.card.done{border-color:var(--ok)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.name{font-weight:700;font-size:17px;word-break:break-word}
+.meta{color:var(--mut);font-size:13px;margin:2px 0 10px}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px;margin-bottom:10px}
+.box{aspect-ratio:1;border:2px solid var(--bd);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);background:transparent;padding:0}
+.box.on{background:var(--ok);border-color:var(--ok);color:#fff;font-size:16px}
+.box.next{border-color:var(--ac);color:var(--ac)}
+.check{width:100%;font-size:16px;padding:12px}
+.check:disabled{background:var(--bd);color:var(--mut)}
+.warn{background:var(--warn);border:1px solid var(--warnb);border-radius:10px;padding:10px;margin-bottom:10px;font-size:14px}
+.trophy{text-align:center;padding:8px 0}
+.trophy b{display:block;font-size:56px;line-height:1}
+.msg{background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:15px}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+.notif{font-size:13px;margin-bottom:12px}
+.hd{display:flex;justify-content:space-between;align-items:center}
+#ov{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 24px}
+.pn{background:var(--card);border-radius:16px;padding:16px;width:100%;max-width:520px;border:1px solid var(--bd)}
+.pn input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 8px 8px 0;width:150px}
+.lv{display:flex;gap:8px;margin-bottom:12px}
+.chip{background:transparent;color:var(--tx);border:2px solid var(--bd)}
+.chip.sel{background:var(--ac);border-color:var(--ac);color:#fff}
+.gb{display:block;width:100%;text-align:left;background:var(--bg);color:var(--tx);border:1px solid var(--bd);margin-bottom:8px;font-size:17px;padding:14px}
+.gr{display:grid;gap:8px;margin:10px 0}
+.tl{aspect-ratio:1;font-size:26px;padding:0;background:var(--bd);color:var(--tx)}
+.tl.ok{background:var(--ok)}
+.big{font-size:32px;font-weight:800;text-align:center;margin:14px 0;letter-spacing:2px;word-break:break-all}
+body{background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--ac) 12%,var(--bg))) fixed;min-height:100vh}
+h1{background:linear-gradient(90deg,var(--ac),#f03e8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card,.add,.msg{box-shadow:0 6px 18px rgba(0,0,0,.09)}
+.card{animation:up .45s ease both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+button{transition:transform .15s,filter .15s}button:active{transform:scale(.93)}
+.check{background:linear-gradient(90deg,var(--ac),#f03e8a);animation:pulse 2s infinite}
+.check:disabled{animation:none;background:var(--bd)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(240,100,60,.2)}}
+.box.on{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.trophy b{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(6deg)}}
+.msg{animation:up .3s ease}
+#ov{animation:fd .25s ease}@keyframes fd{from{opacity:0}}
+.bar i{transition:width .6s ease}
+.rd{line-height:1.75}
+.en{border-top:1px solid var(--bd);padding:10px 0}
+.pn textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+.cf{position:fixed;top:-30px;font-size:26px;z-index:30;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<main>
+<div class="hd"><h1>🎯 Goal Tracker</h1><button class="ghost" onclick="menu()" aria-label="Menu" style="font-size:28px">☰</button></div><div id="ov"></div>
+<p class="sub">Maglagay ng goal, i-check araw-araw, at kunin ang 🏆 sa dulo.</p>
+<div id="msg"></div>
+<div id="notif" class="notif"></div>
+<div class="add">
+<input id="gname" placeholder="Goal (hal. Mag-exercise)" maxlength="60">
+<input id="gdays" type="number" min="1" max="365" value="7" aria-label="Ilang araw">
+<button id="addbtn">Add</button>
+</div>
+<div id="list"></div>
+</main>
+<script>
+var KEY="goaltracker_v1",goals=[];
+var NUDGE=["Hindi pa huli ang lahat. Isang check lang ngayon, tuloy ulit tayo!","Miss ka na ng goal mo. Bumalik ka, kaya mo yan!","Ang maliit na hakbang ngayon, malaking tagumpay bukas.","Wag mong hayaang masayang ang pinaghirapan mo. Check mo na!","Nandito pa rin ang goal mo, naghihintay. Simulan ulit ngayon!"];
+var CHEER=["Galing! Isang araw na naman ang tapos. 💪","Ayan! Konting tiis pa, malapit na ang trophy. 🔥","Proud ako sa iyo. Tuloy lang!","Isa pang check, isang hakbang palapit sa pangarap. ⭐","Ang consistency mo, panalo! 🙌"];
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function ymd(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function today(){return ymd(new Date())}
+function dayDiff(a,b){var p=function(s){var t=s.split("-");return new Date(+t[0],+t[1]-1,+t[2])};return Math.round((p(b)-p(a))/864e5)}
+function load(){try{var r=localStorage.getItem(KEY);if(r)goals=JSON.parse(r)||[]}catch(e){goals=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(goals))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function missed(g){if(g.checks.length>=g.days)return 0;var last=g.checks.length?g.checks[g.checks.length-1]:g.created;var d=dayDiff(last,today());return g.checks.length?d-1:d}
+function show(t){var m=document.getElementById("msg");m.innerHTML='<div class="msg">'+esc(t)+'</div>';clearTimeout(show.t);show.t=setTimeout(function(){m.innerHTML=""},4500)}
+function render(){
+var el=document.getElementById("list"),t=today();
+if(!goals.length){el.innerHTML='<div class="empty">Wala pang goal. Magdagdag sa taas! ☝️</div>';return}
+el.innerHTML=goals.map(function(g,i){
+var n=g.checks.length,done=n>=g.days,did=g.checks.indexOf(t)>-1,ms=missed(g),b="";
+for(var k=0;k<g.days;k++){b+='<button class="box '+(k<n?"on":(k==n?"next":""))+'" data-i="'+i+'" data-k="'+k+'" aria-label="Araw '+(k+1)+'">'+(k<n?"✓":(k+1))+'</button>'}
+var h='<div class="card'+(done?" done":"")+'"><div class="top"><div class="name">'+esc(g.name)+'</div><button class="ghost" data-del="'+i+'">Delete</button></div>';
+h+='<div class="meta">'+n+" / "+g.days+" araw tapos</div><div class=\"bar\"><i style=\"width:"+Math.round(n/g.days*100)+'%"></i></div>';
+if(done){h+='<div class="trophy"><b>🏆</b><div><strong>Congrats! Natapos mo ang goal!</strong></div><div class="meta">Napakagaling mo. Gumawa ng bago at ituloy ang momentum!</div></div>'}
+else{if(ms>0)h+='<div class="warn">⚠️ '+ms+" araw mo nang hindi na-check. "+esc(NUDGE[(i+ms)%NUDGE.length])+"</div>";
+h+='<div class="boxes">'+b+'</div><button class="check" data-chk="'+i+'"'+(did?" disabled":"")+">"+(did?"✅ Tapos na ngayong araw":"✓ Check ngayong araw")+"</button>"}
+return h+"</div>"}).join("")}
+function check(i){var g=goals[i],t=today();if(g.checks.indexOf(t)>-1)return;g.checks.push(t);save();render();
+if(g.checks.length>=g.days)boom();show(g.checks.length>=g.days?"🏆 NATAPOS MO! Ang galing galing mo!":pick(CHEER))}
+document.getElementById("addbtn").onclick=function(){
+var n=document.getElementById("gname").value.trim(),d=parseInt(document.getElementById("gdays").value,10);
+if(!n||!d||d<1)return show("Lagyan ng pangalan at bilang ng araw.");
+goals.unshift({id:Date.now(),name:n,days:Math.min(d,365),created:today(),checks:[]});
+document.getElementById("gname").value="";save();render();show("Nagsimula na! Simulan sa unang check ngayon. 💪")};
+document.getElementById("list").onclick=function(e){
+var c=e.target.closest("[data-chk]"),x=e.target.closest("[data-del]"),b=e.target.closest(".box");
+if(c)return check(+c.dataset.chk);
+if(x){if(confirm===undefined){}goals.splice(+x.dataset.del,1);save();render();return}
+if(b){var g=goals[+b.dataset.i],k=+b.dataset.k;
+if(k==g.checks.length-1&&g.checks[k]===today()){g.checks.pop();save();render()}
+else if(k==g.checks.length)check(+b.dataset.i)}};
+function remind(){
+var late=goals.filter(function(g){return missed(g)>0});
+if(!late.length)return;
+try{if("Notification" in window&&Notification.permission==="granted"){
+new Notification("Wag kang sumuko! 🎯",{body:late[0].name+": "+pick(NUDGE)})}}catch(e){}}
+function notifUI(){
+var n=document.getElementById("notif");
+try{if(!("Notification" in window)){n.textContent="";return}
+if(Notification.permission==="default"){n.innerHTML='<button id="en">🔔 I-on ang notifications</button>';
+document.getElementById("en").onclick=function(){Notification.requestPermission().then(function(){notifUI();remind()})}}
+else if(Notification.permission==="granted"){n.innerHTML='<span class="meta">🔔 Notifications naka-on. Lalabas ang paalala kapag bukas ang app at may na-miss kang araw.</span>'}
+else n.innerHTML='<span class="meta">Naka-block ang notifications. Makikita mo pa rin ang paalala dito sa loob ng app.</span>'}catch(e){}}
+var diff=0,DN=["Easy","Medium","Hard"],T=null;
+function $(i){return document.getElementById(i)}
+function ov(t,b){var o=$("ov");o.innerHTML='<div class="pn"><div class="top"><b>'+t+'</b><button class="ghost" onclick="cl()">✕</button></div>'+b+'</div>';o.style.display="flex"}
+function cl(){clearTimeout(T);$("ov").style.display="none"}
+function gw(t,b){clearTimeout(T);ov(t+" · "+DN[diff],b+'<p><button class="ghost" onclick="menu()">← Menu</button></p>')}
+function shuf(a){return a.slice().sort(function(){return Math.random()-.5})}
+function menu(){clearTimeout(T);var g=["🧠 Memory Cards","🔢 Number Memory","➕ Speed Math","🧩 Sliding Puzzle","🔤 Word Scramble","🎨 Color Match","🔁 Pattern Memory","👀 Odd One Out","📓 Diary","📚 Books"];
+ov("☰ Menu · Games, Diary at Books",'<p class="meta">Piliin ang level:</p><div class="lv">'+DN.map(function(n,i){return '<button class="chip'+(i==diff?" sel":"")+'" onclick="diff='+i+';menu()">'+n+'</button>'}).join("")+'</div>'+g.map(function(n,i){return '<button class="gb" onclick="play('+i+')">'+n+'</button>'}).join(""))}
+function play(i){[mem,num,mat,sli,wor,col,pat,odd,diary,books][i]()}
+function mem(){var n=[6,8,12][diff],e=shuf(["🐶","🐱","🐼","🦊","🐸","🐵","🦁","🐯","🐰","🐨","🐷","🐙"]).slice(0,n),c=shuf(e.concat(e)),f=[],m=0,mv=0,lock=0;
+gw("Memory Cards",'<p class="meta" id="st">Moves: 0</p><div class="gr" style="grid-template-columns:repeat(4,1fr)">'+c.map(function(x,i){return '<button class="tl" id="c'+i+'">?</button>'}).join("")+"</div>");
+c.forEach(function(x,i){$("c"+i).onclick=function(){if(lock||f.indexOf(i)>-1||this.classList.contains("ok"))return;this.textContent=x;f.push(i);if(f.length==2){mv++;$("st").textContent="Moves: "+mv;lock=1;var a=f[0],b=f[1];T=setTimeout(function(){if(c[a]==c[b]){$("c"+a).className=$("c"+b).className="tl ok";m++;if(m==n)$("st").textContent="🏆 Panalo! "+mv+" moves"}else{$("c"+a).textContent=$("c"+b).textContent="?"}f=[];lock=0},700)}}})}
+function num(){var L=[4,6,8][diff],s="";for(var i=0;i<L;i++)s+=Math.floor(Math.random()*10);
+gw("Number Memory",'<p class="meta">Tandaan ang numero!</p><div class="big" id="nb">'+s+'</div><div id="ni"></div>');
+T=setTimeout(function(){$("nb").textContent="???";$("ni").innerHTML='<input id="na" inputmode="numeric" placeholder="Ilagay"><button id="nk">Check</button>';$("nk").onclick=function(){var r=$("na").value.trim()==s;$("ni").innerHTML="<p>"+(r?"🏆 Tama! Matalas ang memorya mo!":"❌ Ang sagot ay "+s)+'</p><button onclick="num()">Ulit</button>'}},1200+L*500)}
+function mat(){var q=0,sc=0,N=8;function nx(){if(q==N){gw("Speed Math",'<div class="big">'+sc+" / "+N+'</div><p>'+(sc>=N-1?"🏆 Genius ka!":"Sige pa, kaya mo yan!")+'</p><button onclick="mat()">Ulit</button>');return}
+var r=function(m){return 1+Math.floor(Math.random()*m)},ops=["+","-","×"].slice(0,diff?3:2),o=ops[r(ops.length)-1],a=r([20,50,100][diff]),b=r([20,50,100][diff]),ans;
+if(o=="×"){a=r([0,12,20][diff]);b=r(12)}if(o=="-"&&b>a){var t=a;a=b;b=t}ans=o=="+"?a+b:o=="-"?a-b:a*b;
+gw("Speed Math",'<p class="meta">'+(q+1)+" / "+N+'</p><div class="big">'+a+" "+o+" "+b+' = ?</div><input id="ma" type="number" inputmode="numeric"><button id="mb">OK</button>');
+$("mb").onclick=function(){if($("ma").value!==""&&+$("ma").value===ans)sc++;q++;nx()};$("ma").focus()}nx()}
+function sli(){var n=[3,3,4][diff],t=[],i,b=n*n-1;for(i=1;i<n*n;i++)t.push(i);t.push(0);
+for(i=0;i<[12,60,100][diff];i++){var x=b%n,y=Math.floor(b/n),nb=[];if(x>0)nb.push(b-1);if(x<n-1)nb.push(b+1);if(y>0)nb.push(b-n);if(y<n-1)nb.push(b+n);var s=nb[Math.floor(Math.random()*nb.length)];t[b]=t[s];t[s]=0;b=s}
+function dr(){var w=t.every(function(v,k){return v==(k+1)%(n*n)});gw("Sliding Puzzle",'<p class="meta">'+(w?"🏆 Solved! Ang talino mo!":"Ayusin ang numero 1 hanggang "+(n*n-1))+'</p><div class="gr" style="grid-template-columns:repeat('+n+',1fr)">'+t.map(function(v,k){return '<button class="tl" data-k="'+k+'"'+(v?"":' style="visibility:hidden"')+'>'+v+'</button>'}).join("")+"</div>");
+if(!w)document.querySelectorAll(".tl").forEach(function(el){el.onclick=function(){var k=+el.dataset.k,z=t.indexOf(0);if((Math.abs(k-z)==1&&Math.floor(k/n)==Math.floor(z/n))||Math.abs(k-z)==n){t[z]=t[k];t[k]=0;dr()}}})}dr()}
+function wor(){var L=[["BAHAY","ARAW","BUWAN","PUSA","ISDA","BATA"],["PAGKAIN","KAIBIGAN","PANGARAP","TAGUMPAY","KALIKASAN","MASIPAG"],["KARAGATAN","KASIPAGAN","PAGMAMAHAL","KALAYAAN","KATATAGAN","PAGSISIKAP"]],W=shuf(L[diff]).slice(0,5),q=0,sc=0;
+function nx(){if(q==5){gw("Word Scramble",'<div class="big">'+sc+' / 5</div><p>'+(sc>=4?"🏆 Ang galing mo!":"Subukan ulit, kaya mo yan!")+'</p><button onclick="wor()">Ulit</button>');return}
+var w=W[q],s;do{s=shuf(w.split("")).join("")}while(s==w);
+gw("Word Scramble",'<p class="meta">'+(q+1)+' / 5</p><div class="big">'+s+'</div><input id="wa" placeholder="Hulaan ang salita" autocapitalize="characters"><button id="wb">OK</button>');
+$("wb").onclick=function(){if($("wa").value.trim().toUpperCase()==w)sc++;q++;nx()}}nx()}
+function boom(){var c=["🎉","⭐","🏆","✨","🎊"];for(var i=0;i<24;i++){var s=document.createElement("span");s.className="cf";s.textContent=c[i%5];s.style.left=Math.random()*95+"vw";s.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(s);setTimeout(function(e){e.remove()},3200,s)}}
+function col(){var C=[["PULA","#e03131"],["ASUL","#1c7ed6"],["BERDE","#2f9e44"],["DILAW","#f08c00"],["LILA","#9c36b5"]].slice(0,[3,4,5][diff]),N=[8,10,12][diff],q=0,sc=0;
+function nx(){if(q==N){gw("Color Match",'<div class="big">'+sc+" / "+N+'</div><p>'+(sc>=N-1?"🏆 Matalas ang utak mo!":"Ulit pa para gumaling!")+'</p><button onclick="col()">Ulit</button>');if(sc>=N-1)boom();return}
+var w=C[Math.floor(Math.random()*C.length)],k=C[Math.floor(Math.random()*C.length)];
+gw("Color Match",'<p class="meta">Tap ang KULAY ng letra, hindi ang basa. '+(q+1)+" / "+N+'</p><div class="big" style="color:'+k[1]+'">'+w[0]+'</div><div class="lv" style="flex-wrap:wrap">'+C.map(function(c,i){return '<button class="chip" data-i="'+i+'">'+c[0]+"</button>"}).join("")+"</div>");
+document.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){if(C[+b.dataset.i]===k)sc++;q++;nx()}})}nx()}
+function pat(){var N=[5,7,9][diff],s=[],u=0,busy=1,cc=["#e03131","#1c7ed6","#2f9e44","#f08c00"];
+gw("Pattern Memory",'<p class="meta" id="pt">Panoorin...</p><div class="gr" style="grid-template-columns:1fr 1fr">'+cc.map(function(c,i){return '<button class="tl" id="p'+i+'" style="background:'+c+';opacity:.45;aspect-ratio:1.6"></button>'}).join("")+"</div>");
+function fl(i){var e=$("p"+i);if(!e)return;e.style.opacity=1;setTimeout(function(){e.style.opacity=.45},350)}
+function go(){busy=1;u=0;$("pt").textContent="Panoorin...";s.push(Math.floor(Math.random()*4));s.forEach(function(v,k){setTimeout(function(){fl(v)},600+k*700)});T=setTimeout(function(){busy=0;$("pt").textContent="Ulitin mo! ("+s.length+" / "+N+")"},600+s.length*700)}
+cc.forEach(function(c,i){$("p"+i).onclick=function(){if(busy)return;fl(i);if(s[u]!==i){busy=1;$("pt").innerHTML="❌ Mali! Umabot ka sa "+(s.length-1)+'. <button onclick="pat()">Ulit</button>';return}u++;if(u==s.length){busy=1;if(s.length==N){$("pt").textContent="🏆 Perfect memory!";boom()}else T=setTimeout(go,700)}}});go()}
+function odd(){var P=[["😀","😃"],["🕐","🕑"],["🍎","🍅"],["🌕","🌝"],["🔴","🟠"],["🔵","🟦"]],n=[3,4,5][diff],q=0,sc=0,N=6;
+function nx(){if(q==N){gw("Odd One Out",'<div class="big">'+sc+" / "+N+'</div><p>'+(sc>=5?"🏆 Matalas ang mata!":"Ulit pa!")+'</p><button onclick="odd()">Ulit</button>');if(sc>=5)boom();return}
+var p=shuf(P[Math.floor(Math.random()*P.length)]),o=Math.floor(Math.random()*n*n),h="";
+for(var i=0;i<n*n;i++)h+='<button class="tl" data-o="'+(i==o?1:0)+'" style="font-size:'+(diff==2?20:26)+'px">'+(i==o?p[1]:p[0])+"</button>";
+gw("Odd One Out",'<p class="meta">Hanapin ang kakaiba. '+(q+1)+" / "+N+'</p><div class="gr" style="grid-template-columns:repeat('+n+',1fr)">'+h+"</div>");
+document.querySelectorAll(".tl").forEach(function(b){b.onclick=function(){if(b.dataset.o==1)sc++;q++;nx()}})}nx()}
+var DK="diary_v1",dia=[];try{dia=JSON.parse(localStorage.getItem(DK))||[]}catch(e){}
+function dsave(){try{localStorage.setItem(DK,JSON.stringify(dia))}catch(e){}}
+function diary(){ov("📓 Diary",'<p class="meta">Isulat ang nangyari ngayon, natutunan, o nararamdaman mo.</p><textarea id="dt" rows="4" placeholder="Dear diary..."></textarea><button id="ds">Save entry</button><div id="dl">'+dia.map(function(d,i){return '<div class="en"><div class="meta">'+esc(d.d)+' <button class="ghost" data-x="'+i+'">Delete</button></div>'+esc(d.t).replace(/\n/g,"<br>")+"</div>"}).join("")+'</div><p><button class="ghost" onclick="menu()">← Menu</button></p>');
+$("ds").onclick=function(){var t=$("dt").value.trim();if(!t)return;dia.unshift({d:new Date().toLocaleString(),t:t});dsave();diary()};
+document.querySelectorAll("[data-x]").forEach(function(b){b.onclick=function(){dia.splice(+b.dataset.x,1);dsave();diary()}})}
+var BK="books_v1",bks=[],FS=17,PG=900,LIB=[["🐢 Ang Pagong at ang Kuneho","Minsan, nagyabang ang kuneho na siya ang pinakamabilis sa lahat. Hinamon siya ng pagong sa isang karera. Tumawa ang kuneho pero pumayag siya. Pagsimula ng karera, mabilis na tumakbo ang kuneho at iniwan ang pagong. Dahil sigurado siyang mananalo, nahiga siya sa lilim at nakatulog. Samantala, dahan-dahan pero tuloy-tuloy na naglakad ang pagong. Hindi siya huminto kahit pagod na. Nang magising ang kuneho, nakita niyang malapit na ang pagong sa finish line. Tumakbo siya nang buong lakas pero huli na. Nanalo ang pagong. Aral: ang tiyaga at tuloy-tuloy na pagsisikap ay mas mahalaga kaysa sa bilis at yabang."],["🧠 Paano Tumalino","Ang utak ay parang kalamnan: lumalakas ito kapag ginagamit. Una, matulog nang 7 hanggang 8 oras dahil dito inaayos ng utak ang mga natutunan mo. Pangalawa, magbasa araw-araw, kahit 10 pahina lang. Pangatlo, mag-exercise o maglakad dahil nagdadala ito ng dugo at oxygen sa utak. Pang-apat, mag-aral ng bagong bagay tulad ng bagong salita, instrumento o skill. Panglima, ipaliwanag sa iba ang natutunan mo dahil dito mo malalaman kung naiintindihan mo talaga. Huli, gumamit ng spaced repetition: balikan ang aralin pagkalipas ng 1 araw, 3 araw, at 1 linggo."],["🗣️ Communication Tips","Ang magandang komunikasyon ay nagsisimula sa pakikinig. Hayaan munang tapusin ng kausap ang sasabihin bago ka sumagot. Gumamit ng simple at malinaw na salita. Kapag nagsasalita, tumingin sa kausap at huminga nang malalim bago magsimula. Magtanong ng bukas na tanong tulad ng Ano ang tingin mo dito. Kapag hindi ka sang-ayon, sabihin ang nararamdaman mo gamit ang Ako, hindi ang Ikaw, halimbawa: nahihirapan ako kapag. Magsanay araw-araw: magkuwento tungkol sa araw mo sa salamin o isulat ito sa diary."]];
+try{bks=JSON.parse(localStorage.getItem(BK))||[]}catch(e){}
+if(!bks.length)bks=LIB.map(function(b){return{t:b[0],x:b[1],p:0}});
+function bsave(){try{localStorage.setItem(BK,JSON.stringify(bks));return 1}catch(e){return 0}}
+function books(n){ov("📚 Books",'<p class="meta">'+(n||"Mag-upload ng .txt book, o pumili sa library.")+'</p><input type="file" id="bf" accept=".txt,text/plain" style="width:100%">'+bks.map(function(b,i){return '<button class="gb" data-r="'+i+'">'+esc(b.t)+' <span class="meta">'+Math.round(b.p/Math.max(b.x.length,1)*100)+"%</span></button>"}).join("")+'<p><button class="ghost" onclick="menu()">← Menu</button></p>');
+$("bf").onchange=function(){var f=this.files[0];if(!f)return;if(f.size>2e6)return books("Masyadong malaki ang file (max 2 MB).");var r=new FileReader();r.onload=function(){bks.push({t:f.name.replace(/\.[^.]+$/,""),x:String(r.result),p:0});if(!bsave()){bks.pop();return books("Puno na ang storage. Mag-delete muna ng book.")}books("Naidagdag na ang book!")};r.readAsText(f)};
+document.querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){read(+b.dataset.r)}})}
+function read(i){var b=bks[i],e=Math.min(b.p+PG,b.x.length);
+ov("📖 "+esc(b.t),'<div class="rd" style="font-size:'+FS+'px">'+esc(b.x.slice(b.p,e)).replace(/\n/g,"<br>")+'</div><div class="lv" style="margin-top:12px"><button class="chip" id="rp">◀</button><button class="chip" id="rm">A−</button><button class="chip" id="rpl">A+</button><button class="chip" id="rn">▶</button></div><p class="meta">'+Math.round(e/Math.max(b.x.length,1)*100)+'% <button class="ghost" onclick="books()">← Library</button> <button class="ghost" id="rx">Delete book</button></p>');
+$("rp").onclick=function(){b.p=Math.max(0,b.p-PG);bsave();read(i)};
+$("rn").onclick=function(){if(e<b.x.length){b.p=e;bsave();read(i)}};
+$("rm").onclick=function(){FS=Math.max(13,FS-2);read(i)};$("rpl").onclick=function(){FS=Math.min(28,FS+2);read(i)};
+$("rx").onclick=function(){bks.splice(i,1);bsave();books()}}
+load();render();notifUI();remind();setInterval(function(){render();remind()},3600000);
+</script>
+</body>
+</html>
